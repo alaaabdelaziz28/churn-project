@@ -144,7 +144,7 @@ Status: `[ ]` not started · `[~]` in review · `[x]` approved
 - Save the final model and its cutoff.
 - **You review:** the loss curves, the train/validation tables, the cutoff plots and the chosen model.
 
-### [~] Step 8 — Test set evaluation
+### [x] Step 8 — Test set evaluation
 - Predict on the test set once with the final model, using the cutoff chosen in step 7.
 - Score the step 3 benchmark models on the same test set.
 - One table: benchmark vs final model (precision, recall, F1, accuracy) and the confusion matrices.
@@ -152,7 +152,7 @@ Status: `[ ]` not started · `[~]` in review · `[x]` approved
 - **Findings and decisions:** how much we improved on the benchmark, and why.
 - **You review:** the final comparison.
 
-### [ ] Step 9 — Model explainability with SHAP
+### [~] Step 9 — Model explainability with SHAP
 - Same approach as the cardiovascular notebook, applied to the final model:
   - SHAP summary plot on a sample of rows.
   - Dependence plots for the two most important features.
