@@ -28,11 +28,12 @@ Repo: https://github.com/alaaabdelaziz28/churn-project
 | Models | Logistic Regression and Decision Tree only |
 | Metrics | Precision, recall, F1 score, accuracy and confusion matrix only |
 | Validation | Simple train / validation / test split. **No cross-validation** |
-| Logistic Regression training | Written as a short function with **mini-batch gradient descent**, batch size **256** (see below) |
+| Logistic Regression training | **Mini-batch gradient descent** as the optimizer, batch size **256**, using scikit-learn's `MLPClassifier` with no hidden layer, which is exactly logistic regression (see below). Checked against scikit-learn's standard `LogisticRegression()` |
 | Overfitting check | Every model is scored on **both** the train and the validation set. A large gap between them means overfitting |
 | Reducing overfitting | Only if we find overfitting. Logistic Regression: **L2 regularization**, and stopping training at the right epoch. Decision Tree: **limiting its depth** (`max_depth`) |
 | Tuning | One setting per model, a few values each, scored on the validation set: L2 strength for Logistic Regression, `max_depth` for the Decision Tree |
-| Choosing the best model | Highest F1 score for the churn class on the validation set (precision, recall and accuracy shown next to it) |
+| Cutoff | Each model tries cutoffs from 0.10 to 0.90 (step 0.05) on the validation set, and keeps the one with the highest F1. The tree's depths are each compared at their own best cutoff. The chosen cutoff is then used for the test set, the dashboard and the Gradio app |
+| Choosing the best model | Highest F1 score for the churn class on the validation set, each model at its best cutoff (precision, recall and accuracy shown next to it) |
 | SHAP | Same style as the reference notebooks: a summary plot and dependence plots on a sample of rows. Nothing more |
 | SQL | PostgreSQL running in a Docker container (`docker-compose`) |
 | Notebook | One notebook, one section per step. All cleaning, feature and training code is written in the notebook, where you can see it |
@@ -46,10 +47,16 @@ Repo: https://github.com/alaaabdelaziz28/churn-project
 
 ### Gradient descent details
 
-- **Why a batch size of 256:** the train set has about 42,000 rows, so one pass over the data (one epoch) makes about 164 weight updates. That is enough updates to learn quickly, and each batch is large enough that the updates are not too noisy. 256 is also a common default.
+- **The model:** `MLPClassifier(hidden_layer_sizes=(), solver="sgd", batch_size=256, learning_rate_init=0.1, momentum=0, alpha=0, random_state=42)`. A neural network with no hidden layer is exactly logistic regression. scikit-learn's `LogisticRegression` has no mini-batch gradient descent, and `SGDClassifier` updates the weights after every single row, so this is the scikit-learn option with a real batch size.
+- `momentum=0` keeps it plain gradient descent. `alpha` is the L2 strength (0 = no regularization).
+- Training runs one epoch at a time (`partial_fit`), recording the train and validation loss after each epoch.
+
+- **Why a batch size of 256:** the train set has about 42,000 rows, so one pass over the data (one epoch) makes about 165 weight updates. That is enough updates to learn quickly, and each batch is large enough that the updates are not too noisy. 256 is also a common default.
 - **Learning rate:** start with 0.1. If the loss curve jumps up and down instead of going down smoothly, that is a finding, and we lower it.
 - **Number of epochs:** start with 50. We record the loss on the train and validation sets after every epoch and plot both curves. If the validation loss stops improving while the train loss keeps falling, the model has started to overfit, and we stop training at that epoch.
-- **L2 regularization:** adds a penalty for large weights to the loss. It is added only if the curves or the train/validation scores show overfitting.
+- **Starting weights:** `MLPClassifier` starts from small random weights, fixed by the seed 42, and the batches are shuffled with the same seed. For logistic regression the starting point doesn't change the final result, because its loss has one best solution.
+- **L2 regularization:** adds a penalty for large weights to the loss. It is added only if the curves or the train/validation scores show overfitting. Strengths to try: `0.001`, `0.01`, `0.1`, `1`.
+- **Decision Tree depth:** `max_depth` from 1 to 15, with train and validation F1 plotted for each depth.
 - The loss curve is a training tool only. Models are still compared with the five agreed metrics.
 - The Decision Tree is not trained with gradient descent: a tree is built by splitting the data, not by updating weights. Its overfitting is controlled by limiting its depth.
 
@@ -122,22 +129,23 @@ Status: `[ ]` not started · `[~]` in review · `[x]` approved
 - **Findings and decisions:** which features helped, which we keep.
 - **You review:** the feature list and the with/without comparison.
 
-### [ ] Step 7 — Modelling, overfitting check and tuning
+### [x] Step 7 — Modelling, overfitting check and tuning
 - **Logistic Regression with mini-batch gradient descent:**
-  1. Write the training function: sigmoid, loss, gradient, weight update, batches of 256. The batches are shuffled with a fixed seed, so training gives the same result every run.
-  2. Train without regularization. Plot the train and validation loss after each epoch, and score train and validation.
+  1. Train `MLPClassifier` with no hidden layer (= logistic regression) with mini-batch gradient descent, batches of 256, one epoch at a time, without regularization.
+  2. Check that it reaches about the same scores as scikit-learn's standard `LogisticRegression()`. Plot the train and validation loss after each epoch, and score train and validation.
   3. **Findings and decisions:** is there overfitting? Is the learning rate stable? How many epochs are enough?
   4. If there is overfitting: add L2 regularization, try a few strengths, and keep the one with the best validation F1 and a small train/validation gap.
 - **Decision Tree:**
-  1. Train with default settings and score train and validation.
-  2. **Findings and decisions:** a tree with no depth limit usually memorises the train set, so we check the gap.
-  3. If there is overfitting: try a few values of `max_depth`, plot train and validation F1 for each, and keep the depth with the best validation F1 and a small gap.
-- Compare the two final models on validation and choose the one with the higher F1 score.
-- Save the final model.
-- **You review:** the loss curves, the train/validation tables and the chosen model.
+  1. The default tree (no depth limit) already showed overfitting in step 6.
+  2. Try `max_depth` from 1 to 15. Each depth is judged at **its own best cutoff** (the cutoff with the highest validation F1), because a small tree gives only a few probability values, so comparing depths at a fixed 0.5 cutoff is misleading.
+  3. Plot train and validation F1 for each depth, and keep the depth with the best validation F1 and a small gap.
+- **Cutoffs:** try cutoffs from 0.10 to 0.90 (step 0.05) on the validation set and keep the one with the highest F1: for the logistic regression after training, and for the tree at every depth (see above). For the logistic regression, plot precision, recall, F1 and accuracy against the cutoff.
+- Compare the two final models on validation, each at its best cutoff, and choose the one with the higher F1 score.
+- Save the final model and its cutoff.
+- **You review:** the loss curves, the train/validation tables, the cutoff plots and the chosen model.
 
-### [ ] Step 8 — Test set evaluation
-- Predict on the test set once with the final model.
+### [~] Step 8 — Test set evaluation
+- Predict on the test set once with the final model, using the cutoff chosen in step 7.
 - Score the step 3 benchmark models on the same test set.
 - One table: benchmark vs final model (precision, recall, F1, accuracy) and the confusion matrices.
 - Check that the final model's test scores are close to its validation scores, which confirms it has not overfit.
@@ -169,7 +177,7 @@ Status: `[ ]` not started · `[~]` in review · `[x]` approved
 ### [ ] Step 11 — Gradio app
 - A simple form with the customer's details, with default values already filled in.
 - It loads the saved model and the cleaning steps, so a new customer is processed exactly like the train set.
-- Output: churn probability and the predicted class.
+- Output: churn probability and the predicted class (using the cutoff chosen in step 7).
 - **You review:** the running app.
 
 ### [ ] Step 12 — Report and README
