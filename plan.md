@@ -32,7 +32,10 @@ Repo: https://github.com/alaaabdelaziz28/churn-project
 | Notebook | One notebook, one section per step. All cleaning, feature and training code is written in the notebook, where you can see it |
 | Dashboard | Dash + Plotly, one page, one code file. It reads **one table from PostgreSQL** (cleaned data + predictions), which the notebook saves there |
 | Model interface | Gradio app |
-| GitHub | Commit the CSV. Leave out the course PDF and the two old reference notebooks |
+| Charts | Basic, core charts only, as expected from an entry-level data scientist: bar charts, histograms, box plots, line charts, tables and confusion matrices |
+| Writing style | Notebook text is written in your own voice, in the same style as your reference notebooks |
+| Reproducibility | The notebook gives the same results on every run: sorted SQL query, fixed random seed (`42`) for every random step, pinned package versions |
+| GitHub | One commit per main step, made after you approve it. Commit the CSV. Leave out the course PDF and the two old reference notebooks |
 
 ### Gradient descent details
 
@@ -80,7 +83,7 @@ Status: `[ ]` not started · `[~]` in review · `[x]` approved
 - Analysis queries: overall churn rate, churn by region, by contract, by plan, by tenure band, and churn against support calls.
 - **You review:** the tables and the query results.
 
-### [ ] Step 3 — Split the data and benchmark
+### [x] Step 3 — Split the data and benchmark
 - Read the data from PostgreSQL into the notebook with one SQL query.
 - Split into train (70%), validation (15%) and test (15%), keeping the same churn rate in each part, with a fixed random seed.
 - Train the two benchmark models with scikit-learn's default settings on the raw train set: `LogisticRegression()` and `DecisionTreeClassifier()`. Only the minimum is done to make them run (text columns turned into numbers, missing values filled in the simplest way).
@@ -89,7 +92,7 @@ Status: `[ ]` not started · `[~]` in review · `[x]` approved
 - **Findings and decisions:** what the benchmark shows, including any overfitting, and what we will look at in the EDA.
 - **You review:** the split sizes and the benchmark table.
 
-### [ ] Step 4 — Data understanding (EDA)
+### [~] Step 4 — Data understanding (EDA)
 - Explore the **train set only**: column types, missing values, distributions, and churn rate for each feature (same style as the old churn notebook).
 - Look for data problems: missing values, values that don't make sense, and columns on very different scales.
 - **Findings and decisions:** a short list of problems found, each with the action step 5 will take, and the patterns that suggest new features for step 6.
@@ -104,14 +107,14 @@ Status: `[ ]` not started · `[~]` in review · `[x]` approved
 - **You review:** the before/after checks and the cleaning code.
 
 ### [ ] Step 6 — Feature engineering
-- Add three or four simple features, each based on a step 4 finding. Examples: charge compared with the usual charge for the plan, total service issues (support calls + dropped calls), a usage-drop flag.
+- Test the simple features that step 4 decided on, each based on a step 4 finding.
 - Train both models with and without the new features and compare on validation. Keep only what helps.
 - **Findings and decisions:** which features helped, which we keep.
 - **You review:** the feature list and the with/without comparison.
 
 ### [ ] Step 7 — Modelling, overfitting check and tuning
 - **Logistic Regression with mini-batch gradient descent:**
-  1. Write the training function: sigmoid, loss, gradient, weight update, batches of 256.
+  1. Write the training function: sigmoid, loss, gradient, weight update, batches of 256. The batches are shuffled with a fixed seed, so training gives the same result every run.
   2. Train without regularization. Plot the train and validation loss after each epoch, and score train and validation.
   3. **Findings and decisions:** is there overfitting? Is the learning rate stable? How many epochs are enough?
   4. If there is overfitting: add L2 regularization, try a few strengths, and keep the one with the best validation F1 and a small train/validation gap.
@@ -143,6 +146,7 @@ Status: `[ ]` not started · `[~]` in review · `[x]` approved
 
 ### [ ] Step 10 — Dash dashboard
 - One page, in one code file. It reads the `customers_scored` table from PostgreSQL with one SQL query, so the Docker container must be running.
+- Basic charts only: KPI numbers, bar charts, one line chart and a table.
 - Two filters: region and contract type.
 - Three KPI cards: number of customers, churn rate, number of high-risk customers.
 - Charts required by the brief:

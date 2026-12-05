@@ -28,20 +28,18 @@ The CSV has 60 customers that appear twice, as exact copies of the same row. The
 
 `analysis_queries.sql` holds six queries. Each one shows the number of customers, how many churned and the churn rate for each group.
 
-### What we found
+### Findings
 
-| Query | Result |
-|---|---|
-| 1. Overall | 18,127 of 60,000 customers churned: **30.2%** |
-| 2. Region | Every region is between 29.7% and 30.7%. **Region makes almost no difference** |
-| 3. Contract type | Month-to-month **45.9%**, one year 15.9%, two year **5.1%** |
-| 4. Plan type | Premium **39.8%**, Standard 30.8%, Basic **24.7%** |
-| 5. Tenure | Under 1 year **52.1%**, falling steadily every year to **3.8%** after 5 years |
-| 6. Support calls (last 6 months) | 0 calls **21.0%**, rising with every call to **50.0%** at 4 calls. Above 4 calls the rate is higher still, but very few customers make that many calls |
+1. The overall churn rate is `30.2%`: `18,127` out of `60,000` customers churned.
+2. The region makes almost no difference, all the regions are between `29.7%` and `30.7%`.
+3. The contract type has a big effect: the month-to-month customers churn `45.9%`, compared with `15.9%` for the one year and only `5.1%` for the two year contract.
+4. The Premium customers churn the most (`39.8%`) and the Basic ones the least (`24.7%`).
+5. The new customers churn the most: `52.1%` in the first year, and it goes down every year until it reaches `3.8%` after 5 years.
+6. The churn rate goes up with every support call, from `21.0%` with no calls to `50.0%` with 4 calls. It's even higher above 4 calls, but very few customers made that many calls.
 
-### What we decide
+### Decisions
 
-- **Contract type, tenure and support calls show the strongest patterns.** We expect them to be important in the model, and we will look at them first in the EDA (step 4).
-- **Churn keeps rising with every extra support call.** This suggests that service problems drive churn, so in step 6 we will test a "total service issues" feature (support calls + dropped calls).
-- **Premium customers churn the most, even though Premium is the most expensive plan.** Price may be the reason, so in the EDA we will compare monthly charges between churned and retained customers.
-- **Region alone does not separate churners.** We keep it in the data, because the dashboard must show churn by segment, but we do not expect it to help the model much.
+* The contract type, the tenure and the support calls show the strongest patterns, so I will look at them first in the EDA.
+* As the churn goes up with the support calls, the service problems may be a reason for churn. So I will check if the dropped calls show the same pattern, and if so I will test a "service issues" feature (support calls + dropped calls).
+* The Premium customers churn the most, and Premium is the most expensive plan, so maybe the price is the reason. I will compare the monthly charges of the churned and the stayed customers in the EDA.
+* The region alone doesn't separate the churned customers, but I will keep it, as the dashboard has to show the churn by customer segment.

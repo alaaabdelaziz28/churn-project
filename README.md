@@ -58,4 +58,32 @@ docker compose down
 
 See [sql/README.md](sql/README.md) for the tables and the query findings.
 
-Instructions for running the notebook, dashboard and app are added as each step is completed.
+## Notebook
+
+The analysis and modelling are in [notebooks/churn_analysis.ipynb](notebooks/churn_analysis.ipynb). It reads its data from the database, so start the database first (see above).
+
+### Running it in VS Code
+
+1. Install the **Python** and **Jupyter** extensions (both by Microsoft) from the Extensions panel.
+2. Open the project folder: **File → Open Folder… →** `churn-project`.
+3. Make sure Docker Desktop is open and the database is running (`docker compose up -d`).
+4. Open `notebooks/churn_analysis.ipynb`.
+5. Click **Select Kernel** (top right of the notebook) **→ Python Environments → `.venv`**. VS Code remembers this choice.
+6. Click **Restart**, then **Run All**.
+
+### Running it in the browser instead
+
+```powershell
+.venv\Scripts\Activate.ps1
+jupyter notebook notebooks/churn_analysis.ipynb
+```
+
+### Same results every run
+
+Running the notebook again gives exactly the same numbers and plots:
+- The SQL query sorts the customers (`ORDER BY customer_id`), so the rows always come in the same order.
+- Every random step uses the same seed (`RANDOM_STATE = 42`), so the train / validation / test split and the models are always the same.
+- `requirements.txt` fixes the exact version of every package.
+- The database is always built from the same CSV file.
+
+Instructions for running the dashboard and app are added as each step is completed.
