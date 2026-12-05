@@ -185,7 +185,8 @@ Status: `[ ]` not started · `[~]` in review · `[x]` approved
 - Two clickable examples: a real high-risk and a real low-risk test customer.
 - **You review:** the running app.
 
-### [~] Step 12 — Report and README
+### [x] Step 12 — Report and README
 - README: business problem, data dictionary, and how to run everything (Docker, notebook, dashboard, Gradio app).
-- One short business report for a non-technical stakeholder: findings and recommendations, following the same findings → decisions story as the notebook.
+- One short business report for a non-technical stakeholder: findings and recommendations, following the same findings → decisions story as the notebook. Markdown file `reports/business_report.md`.
+- The report has 3 key charts (churn by contract type, churn by tenure year, actual churn by risk level), saved as images in `reports/figures/` by a short cell at the end of the notebook, in the same basic style as the dashboard.
 - **You review:** the two documents.

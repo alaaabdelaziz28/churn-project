@@ -143,8 +143,9 @@ app.layout = dbc.Container([
     # high-risk customer list
     html.H4("High-risk current customers", className="mt-4"),
     html.P("Customers who haven't churned yet with a High risk level (churn probability 60% or more), "
-           "highest probability first. Click a column name to sort. Only month-to-month customers "
-           "reach High risk, so the table is empty for one and two year contracts.", className="text-muted"),
+           "highest probability first. Click a column name to sort. Almost all of them have a "
+           "month-to-month contract, so the table is short or empty for one and two year contracts.",
+           className="text-muted"),
     dash_table.DataTable(
         id="high-risk-table",
         columns=table_columns,
