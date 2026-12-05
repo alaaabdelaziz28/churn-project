@@ -86,4 +86,17 @@ Running the notebook again gives exactly the same numbers and plots:
 - `requirements.txt` fixes the exact version of every package.
 - The database is always built from the same CSV file.
 
-Instructions for running the dashboard and app are added as each step is completed.
+## Dashboard
+
+The dashboard reads the `customers_scored` table that the notebook saves in the database, so the database must be running and the notebook must have been run once.
+
+```powershell
+.venv\Scripts\Activate.ps1
+python dashboard/app.py
+```
+
+Then open http://127.0.0.1:8050 in the browser. It shows the churn rate by region, age group, contract type, plan type and tenure year, with filters for region and contract type, and the list of current high-risk customers.
+
+Press `Ctrl+C` in the terminal to stop it. The data is loaded once when the app starts, so restart it after running the notebook again.
+
+Instructions for running the Gradio app are added when that step is completed.

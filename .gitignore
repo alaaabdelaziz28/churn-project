@@ -11,3 +11,6 @@ reference/
 
 # Gradio temporary files
 .gradio/
+
+# Claude Code local settings
+.claude/

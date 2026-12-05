@@ -164,19 +164,21 @@ Status: `[ ]` not started · `[~]` in review · `[x]` approved
 - End of notebook: the summary table of all findings and decisions.
 - **You review:** the plots, the interpretation, the saved table and the summary table.
 
-### [~] Step 10 — Dash dashboard
+### [x] Step 10 — Dash dashboard
 - One page, in one code file. It reads the `customers_scored` table from PostgreSQL with one SQL query, so the Docker container must be running.
 - Basic charts only: KPI numbers, bar charts, one line chart and a table.
 - Two filters: region and contract type.
 - Three KPI cards: number of customers, churn rate, number of high-risk customers.
+- Styling with Dash Bootstrap Components (`dash-bootstrap-components`).
+- The churn rate charts use the actual churn of the customers. The age groups are the same as in the notebook (up to 30, 30–40, 40–50, 50–60, over 60).
 - Charts required by the brief:
   - Churn by customer segment: region and age group.
   - Churn by subscription type: contract and plan.
-  - Churn trend. The data has no dates, so this is churn across tenure (how long the customer has been with the company).
-- High-risk customer list: a table of the customers with the highest churn probability.
+  - Churn trend. The data has no dates, so this is churn by tenure year (first year, second year, ...), the same view as the notebook. The tenure goes up to 72 months, so 72 months counts as year 6.
+- High-risk customer list and KPI: only **current** customers (not churned yet) with a High risk level, because those are the ones the retention team can still contact. The table shows all of them, sorted by churn probability (highest first), 15 rows per page, sortable by any column.
 - **You review:** the running dashboard.
 
-### [ ] Step 11 — Gradio app
+### [~] Step 11 — Gradio app
 - A simple form with the customer's details, with default values already filled in.
 - It loads the saved model and the cleaning steps, so a new customer is processed exactly like the train set.
 - Output: churn probability and the predicted class (using the cutoff chosen in step 7).
