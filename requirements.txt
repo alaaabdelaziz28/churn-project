@@ -1,0 +1,24 @@
+# Data analysis
+pandas==3.1.2
+
+# Machine learning and model explainability
+scikit-learn==1.9.1
+shap==0.54.1
+
+# Charts in the notebook
+matplotlib==3.11.2
+seaborn==0.13.2
+
+# Jupyter notebook
+notebook==7.6.6
+
+# Connecting to the PostgreSQL database
+sqlalchemy==2.1.10
+psycopg2-binary==2.9.13
+
+# Dashboard
+plotly==7.2.0
+dash==4.5.2
+
+# Model app
+gradio==6.33.0

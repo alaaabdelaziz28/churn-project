@@ -1,0 +1,164 @@
+# Customer Churn Project — Agreed Plan
+
+Source brief: project 1, "Customer Churn Intelligence & Retention System".
+Data: `telecom_churn_60k.csv` (60,060 rows, 23 columns, churn rate 30.2%).
+Repo: https://github.com/alaaabdelaziz28/churn-project
+
+## How we work
+
+- We do **one step at a time**. After each step I stop, you review, and I only start the next step after your go-ahead.
+- After you approve a step, I commit it and push it to GitHub.
+- **Simplicity over complexity.** This is core, basic work that should be easy to understand and explain to an instructor. No advanced techniques unless you ask for them.
+- **Analyse first, then act.** Every decision in the notebook comes from something we found in the step before it. Each notebook section ends with two short notes, written from the real results:
+  - **What we found:** the result, with its numbers. Example: *"The decision tree scores F1 = 0.99 on the train set but only 0.62 on the validation set. This large gap is a clear sign of overfitting."*
+  - **What we decide:** the action and the reason, which the next section then carries out. Example: *"We will limit the depth of the tree, so it learns general patterns instead of memorising the training rows."*
+- Findings are never written in advance. They are written only after the code has run, using the numbers it printed.
+- The notebook ends with a short table that lists every finding and the decision it led to, ready for the presentation.
+
+## Agreed decisions
+
+| Topic | Decision |
+|---|---|
+| Models | Logistic Regression and Decision Tree only |
+| Metrics | Precision, recall, F1 score, accuracy and confusion matrix only |
+| Validation | Simple train / validation / test split. **No cross-validation** |
+| Logistic Regression training | Written as a short function with **mini-batch gradient descent**, batch size **256** (see below) |
+| Overfitting check | Every model is scored on **both** the train and the validation set. A large gap between them means overfitting |
+| Reducing overfitting | Only if we find overfitting. Logistic Regression: **L2 regularization**, and stopping training at the right epoch. Decision Tree: **limiting its depth** (`max_depth`) |
+| Tuning | One setting per model, a few values each, scored on the validation set: L2 strength for Logistic Regression, `max_depth` for the Decision Tree |
+| Choosing the best model | Highest F1 score for the churn class on the validation set (precision, recall and accuracy shown next to it) |
+| SHAP | Same style as the reference notebooks: a summary plot and dependence plots on a sample of rows. Nothing more |
+| SQL | PostgreSQL running in a Docker container (`docker-compose`) |
+| Notebook | One notebook, one section per step. All cleaning, feature and training code is written in the notebook, where you can see it |
+| Dashboard | Dash + Plotly, one page, one code file. It reads **one table from PostgreSQL** (cleaned data + predictions), which the notebook saves there |
+| Model interface | Gradio app |
+| GitHub | Commit the CSV. Leave out the course PDF and the two old reference notebooks |
+
+### Gradient descent details
+
+- **Why a batch size of 256:** the train set has about 42,000 rows, so one pass over the data (one epoch) makes about 164 weight updates. That is enough updates to learn quickly, and each batch is large enough that the updates are not too noisy. 256 is also a common default.
+- **Learning rate:** start with 0.1. If the loss curve jumps up and down instead of going down smoothly, that is a finding, and we lower it.
+- **Number of epochs:** start with 50. We record the loss on the train and validation sets after every epoch and plot both curves. If the validation loss stops improving while the train loss keeps falling, the model has started to overfit, and we stop training at that epoch.
+- **L2 regularization:** adds a penalty for large weights to the loss. It is added only if the curves or the train/validation scores show overfitting.
+- The loss curve is a training tool only. Models are still compared with the five agreed metrics.
+- The Decision Tree is not trained with gradient descent: a tree is built by splitting the data, not by updating weights. Its overfitting is controlled by limiting its depth.
+
+## Folder structure
+
+```
+churn-project/
+├── data/raw/telecom_churn_60k.csv
+├── sql/                  SQL scripts: create tables, load data, analysis queries
+├── notebooks/            churn_analysis.ipynb
+├── models/               saved final model
+├── dashboard/app.py      Dash app
+├── gradio_app/app.py     Gradio app
+├── reports/              business report
+├── reference/            course PDF and old notebooks (not pushed to GitHub)
+├── docker-compose.yml    PostgreSQL container
+├── requirements.txt
+├── README.md
+└── plan.md
+```
+
+## Steps
+
+Status: `[ ]` not started · `[~]` in review · `[x]` approved
+
+### [~] Step 1 — Project setup and GitHub
+- Create the folder structure and move the existing files into it.
+- Create a Python virtual environment and `requirements.txt`.
+- Add `.gitignore` (virtual environment, `reference/`).
+- Connect the folder to the GitHub repo (it already has one commit on `main`) and push.
+- **You review:** the folder layout and the repo on GitHub.
+
+### [ ] Step 2 — SQL database in Docker
+- `docker-compose.yml` starts PostgreSQL with one command. The SQL scripts run automatically the first time it starts.
+- The database is a local practice database, reachable only from your laptop, so it uses a simple fixed password written in `docker-compose.yml`.
+- Load the raw CSV into one table, exactly as it is.
+- Build four tables linked by `customer_id`, matching the four areas named in the brief: `customers`, `subscriptions`, `transactions`, `support`. Rows that appear twice are removed here.
+- Analysis queries: overall churn rate, churn by region, by contract, by plan, by tenure band, and churn against support calls.
+- **You review:** the tables and the query results.
+
+### [ ] Step 3 — Split the data and benchmark
+- Read the data from PostgreSQL into the notebook with one SQL query.
+- Split into train (70%), validation (15%) and test (15%), keeping the same churn rate in each part, with a fixed random seed.
+- Train the two benchmark models with scikit-learn's default settings on the raw train set: `LogisticRegression()` and `DecisionTreeClassifier()`. Only the minimum is done to make them run (text columns turned into numbers, missing values filled in the simplest way).
+- Score both on the **train and validation sets**: precision, recall, F1, accuracy, confusion matrix. The validation numbers are the baseline for step 8. The train/validation gap is our first overfitting check.
+- Note: predicting "no churn" for everyone already gives 69.8% accuracy, so we read accuracy next to recall and F1.
+- **Findings and decisions:** what the benchmark shows, including any overfitting, and what we will look at in the EDA.
+- **You review:** the split sizes and the benchmark table.
+
+### [ ] Step 4 — Data understanding (EDA)
+- Explore the **train set only**: column types, missing values, distributions, and churn rate for each feature (same style as the old churn notebook).
+- Look for data problems: missing values, values that don't make sense, and columns on very different scales.
+- **Findings and decisions:** a short list of problems found, each with the action step 5 will take, and the patterns that suggest new features for step 6.
+- **You review:** the EDA section and the findings list.
+
+### [ ] Step 5 — Data cleaning and processing
+- Carries out the step 4 decisions. Everything is **learned from the train set only**, then applied to validation and test.
+- Expected actions, confirmed by step 4: fix the `monthly_charges` values that are 10 times too high; fill `total_charges` from tenure × monthly charges; fill `age` and `avg_monthly_data_gb` with the train median; label missing `payment_method` as "Unknown".
+- One-hot encode the text columns.
+- Scale the numeric columns. Gradient descent needs this: when one column is in the thousands and another is between -1 and 1, the weights learn at very different speeds and training is slow or unstable.
+- **Findings and decisions:** before/after checks showing each problem is fixed.
+- **You review:** the before/after checks and the cleaning code.
+
+### [ ] Step 6 — Feature engineering
+- Add three or four simple features, each based on a step 4 finding. Examples: charge compared with the usual charge for the plan, total service issues (support calls + dropped calls), a usage-drop flag.
+- Train both models with and without the new features and compare on validation. Keep only what helps.
+- **Findings and decisions:** which features helped, which we keep.
+- **You review:** the feature list and the with/without comparison.
+
+### [ ] Step 7 — Modelling, overfitting check and tuning
+- **Logistic Regression with mini-batch gradient descent:**
+  1. Write the training function: sigmoid, loss, gradient, weight update, batches of 256.
+  2. Train without regularization. Plot the train and validation loss after each epoch, and score train and validation.
+  3. **Findings and decisions:** is there overfitting? Is the learning rate stable? How many epochs are enough?
+  4. If there is overfitting: add L2 regularization, try a few strengths, and keep the one with the best validation F1 and a small train/validation gap.
+- **Decision Tree:**
+  1. Train with default settings and score train and validation.
+  2. **Findings and decisions:** a tree with no depth limit usually memorises the train set, so we check the gap.
+  3. If there is overfitting: try a few values of `max_depth`, plot train and validation F1 for each, and keep the depth with the best validation F1 and a small gap.
+- Compare the two final models on validation and choose the one with the higher F1 score.
+- Save the final model.
+- **You review:** the loss curves, the train/validation tables and the chosen model.
+
+### [ ] Step 8 — Test set evaluation
+- Predict on the test set once with the final model.
+- Score the step 3 benchmark models on the same test set.
+- One table: benchmark vs final model (precision, recall, F1, accuracy) and the confusion matrices.
+- Check that the final model's test scores are close to its validation scores, which confirms it has not overfit.
+- **Findings and decisions:** how much we improved on the benchmark, and why.
+- **You review:** the final comparison.
+
+### [ ] Step 9 — Model explainability with SHAP
+- Same approach as the cardiovascular notebook, applied to the final model:
+  - SHAP summary plot on a sample of rows.
+  - Dependence plots for the two most important features.
+- **Findings and decisions:** a short interpretation under each plot, linking what drives churn to business actions.
+- Last notebook section: apply the cleaning and the final model to all customers and save the result as one table in PostgreSQL, `customers_scored` (cleaned data, churn probability, risk level), for the dashboard. This is one line of code.
+- Known limitation, to mention in the report: scores for customers in the train set are slightly optimistic, because the model has already seen them.
+- End of notebook: the summary table of all findings and decisions.
+- **You review:** the plots, the interpretation, the saved table and the summary table.
+
+### [ ] Step 10 — Dash dashboard
+- One page, in one code file. It reads the `customers_scored` table from PostgreSQL with one SQL query, so the Docker container must be running.
+- Two filters: region and contract type.
+- Three KPI cards: number of customers, churn rate, number of high-risk customers.
+- Charts required by the brief:
+  - Churn by customer segment: region and age group.
+  - Churn by subscription type: contract and plan.
+  - Churn trend. The data has no dates, so this is churn across tenure (how long the customer has been with the company).
+- High-risk customer list: a table of the customers with the highest churn probability.
+- **You review:** the running dashboard.
+
+### [ ] Step 11 — Gradio app
+- A simple form with the customer's details, with default values already filled in.
+- It loads the saved model and the cleaning steps, so a new customer is processed exactly like the train set.
+- Output: churn probability and the predicted class.
+- **You review:** the running app.
+
+### [ ] Step 12 — Report and README
+- README: business problem, data dictionary, and how to run everything (Docker, notebook, dashboard, Gradio app).
+- One short business report for a non-technical stakeholder: findings and recommendations, following the same findings → decisions story as the notebook.
+- **You review:** the two documents.

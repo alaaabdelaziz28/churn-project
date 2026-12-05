@@ -1,0 +1,13 @@
+# Python virtual environment
+.venv/
+
+# Python cache files
+__pycache__/
+.ipynb_checkpoints/
+
+# Course PDF and old reference notebooks (kept on the laptop only)
+reference/
+*.pdf
+
+# Gradio temporary files
+.gradio/
