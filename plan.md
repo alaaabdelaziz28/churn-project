@@ -152,17 +152,19 @@ Status: `[ ]` not started · `[~]` in review · `[x]` approved
 - **Findings and decisions:** how much we improved on the benchmark, and why.
 - **You review:** the final comparison.
 
-### [~] Step 9 — Model explainability with SHAP
+### [x] Step 9 — Model explainability with SHAP
 - Same approach as the cardiovascular notebook, applied to the final model:
-  - SHAP summary plot on a sample of rows.
-  - Dependence plots for the two most important features.
+  - SHAP summary plot on a random sample of 1,000 test customers (seed 42), with 1,000 train customers as the SHAP background.
+  - Dependence plots for the two most important numerical columns (the 0/1 columns only have 2 values, already visible in the summary plot).
+  - The plots show the real values (months, calls, charges) on the axes, not the scaled values.
 - **Findings and decisions:** a short interpretation under each plot, linking what drives churn to business actions.
-- Last notebook section: apply the cleaning and the final model to all customers and save the result as one table in PostgreSQL, `customers_scored` (cleaned data, churn probability, risk level), for the dashboard. This is one line of code.
+- Last notebook section: apply the cleaning and the final model to all customers and save the result as one table in PostgreSQL, `customers_scored` (cleaned data, churn probability, predicted churn at the 0.35 cutoff, risk level), for the dashboard.
+- Risk levels: **Low** below 0.35 (predicted to stay), **Medium** 0.35 to 0.60, **High** 0.60 or more.
 - Known limitation, to mention in the report: scores for customers in the train set are slightly optimistic, because the model has already seen them.
 - End of notebook: the summary table of all findings and decisions.
 - **You review:** the plots, the interpretation, the saved table and the summary table.
 
-### [ ] Step 10 — Dash dashboard
+### [~] Step 10 — Dash dashboard
 - One page, in one code file. It reads the `customers_scored` table from PostgreSQL with one SQL query, so the Docker container must be running.
 - Basic charts only: KPI numbers, bar charts, one line chart and a table.
 - Two filters: region and contract type.
