@@ -65,14 +65,14 @@ churn-project/
 
 Status: `[ ]` not started · `[~]` in review · `[x]` approved
 
-### [~] Step 1 — Project setup and GitHub
+### [x] Step 1 — Project setup and GitHub
 - Create the folder structure and move the existing files into it.
 - Create a Python virtual environment and `requirements.txt`.
 - Add `.gitignore` (virtual environment, `reference/`).
 - Connect the folder to the GitHub repo (it already has one commit on `main`) and push.
 - **You review:** the folder layout and the repo on GitHub.
 
-### [ ] Step 2 — SQL database in Docker
+### [x] Step 2 — SQL database in Docker
 - `docker-compose.yml` starts PostgreSQL with one command. The SQL scripts run automatically the first time it starts.
 - The database is a local practice database, reachable only from your laptop, so it uses a simple fixed password written in `docker-compose.yml`.
 - Load the raw CSV into one table, exactly as it is.

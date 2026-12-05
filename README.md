@@ -34,4 +34,28 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
-Instructions for running the database, notebook, dashboard and app are added as each step is completed.
+## Database
+
+The data is stored in PostgreSQL, running in Docker. Docker Desktop must be open.
+
+Start the database. The first start creates the tables and loads the data:
+
+```powershell
+docker compose up -d
+```
+
+Run the analysis queries:
+
+```powershell
+docker exec churn-postgres psql -U churn -d churn -f /sql/analysis_queries.sql
+```
+
+Stop the database (the data is kept for the next start):
+
+```powershell
+docker compose down
+```
+
+See [sql/README.md](sql/README.md) for the tables and the query findings.
+
+Instructions for running the notebook, dashboard and app are added as each step is completed.

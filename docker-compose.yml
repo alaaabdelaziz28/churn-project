@@ -1,0 +1,25 @@
+# PostgreSQL database for the churn project.
+# Start it with:   docker compose up -d
+# Stop it with:    docker compose down
+#
+# The first time it starts, PostgreSQL runs the scripts in sql/setup/
+# (in name order) to create the tables and load the data.
+
+services:
+  postgres:
+    image: postgres:17
+    container_name: churn-postgres
+    environment:
+      POSTGRES_USER: churn
+      POSTGRES_PASSWORD: churn      # local practice database only
+      POSTGRES_DB: churn
+    ports:
+      - "127.0.0.1:5432:5432"       # reachable only from this laptop
+    volumes:
+      - ./sql/setup:/docker-entrypoint-initdb.d:ro   # setup scripts, run on first start
+      - ./sql:/sql:ro                                # analysis queries
+      - ./data/raw:/data/raw:ro                      # the raw CSV file
+      - churn_data:/var/lib/postgresql/data          # keeps the database between restarts
+
+volumes:
+  churn_data:
