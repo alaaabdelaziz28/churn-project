@@ -99,4 +99,13 @@ Then open http://127.0.0.1:8050 in the browser. It shows the churn rate by regio
 
 Press `Ctrl+C` in the terminal to stop it. The data is loaded once when the app starts, so restart it after running the notebook again.
 
-Instructions for running the Gradio app are added when that step is completed.
+## Gradio app
+
+A simple form to predict the churn of one customer with the final model. It loads `models/churn_model.joblib`, which the notebook saves at the end of section 7 (it's already in the repository, and running the notebook again rebuilds it). The app doesn't need the database.
+
+```powershell
+.venv\Scripts\Activate.ps1
+python gradio_app/app.py
+```
+
+Then open http://127.0.0.1:7860 in the browser. The form is pre-filled with a typical customer, and two real example customers (one high risk, one low risk) can be loaded with one click. It shows the churn probability, the prediction (churn if 35% or more) and the risk level. Press `Ctrl+C` in the terminal to stop it.

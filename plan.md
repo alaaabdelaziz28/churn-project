@@ -178,13 +178,14 @@ Status: `[ ]` not started · `[~]` in review · `[x]` approved
 - High-risk customer list and KPI: only **current** customers (not churned yet) with a High risk level, because those are the ones the retention team can still contact. The table shows all of them, sorted by churn probability (highest first), 15 rows per page, sortable by any column.
 - **You review:** the running dashboard.
 
-### [~] Step 11 — Gradio app
-- A simple form with the customer's details, with default values already filled in.
-- It loads the saved model and the cleaning steps, so a new customer is processed exactly like the train set.
-- Output: churn probability and the predicted class (using the cutoff chosen in step 7).
+### [x] Step 11 — Gradio app
+- A simple form with all 21 customer details, pre-filled with a typical train customer (the most common value of each text column and the median of each number; total charges = tenure × monthly charges).
+- The notebook saves one file, `models/churn_model.joblib`, with the model, the cutoff and everything the cleaning learned from the train set (age median, data usage medians per internet service, scaler, column list). The app loads it and repeats the same cleaning steps, so a new customer is processed exactly like the train set. A check confirms the app gives the same predictions as the notebook.
+- Output: churn probability, the predicted class (using the cutoff chosen in step 7) and the risk level (Low / Medium / High, as in the dashboard).
+- Two clickable examples: a real high-risk and a real low-risk test customer.
 - **You review:** the running app.
 
-### [ ] Step 12 — Report and README
+### [~] Step 12 — Report and README
 - README: business problem, data dictionary, and how to run everything (Docker, notebook, dashboard, Gradio app).
 - One short business report for a non-technical stakeholder: findings and recommendations, following the same findings → decisions story as the notebook.
 - **You review:** the two documents.
