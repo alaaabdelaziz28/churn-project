@@ -6,6 +6,7 @@ Repo: https://github.com/alaaabdelaziz28/churn-project
 
 ## How we work
 
+- **You confirm every decision.** Before acting on any new decision (a method, a threshold, a change suggested by a review), I tell you about it and wait for your OK.
 - We do **one step at a time**. After each step I stop, you review, and I only start the next step after your go-ahead.
 - **Independent review after each step.** Before handing a step to you, I run a separate review round by a reviewer that did not write the code. It checks that:
   - the step was done correctly: the code runs, there is no data leakage, and every number in the text matches the output;
@@ -37,6 +38,7 @@ Repo: https://github.com/alaaabdelaziz28/churn-project
 | Notebook | One notebook, one section per step. All cleaning, feature and training code is written in the notebook, where you can see it |
 | Dashboard | Dash + Plotly, one page, one code file. It reads **one table from PostgreSQL** (cleaned data + predictions), which the notebook saves there |
 | Model interface | Gradio app |
+| Data preparation | Missing data usage filled with the median of the customer's internet service. Numerical columns scaled with `StandardScaler` (mean 0, std 1). One-hot encoding keeps one 0/1 column for every category. Both models use the same prepared data |
 | Charts | Basic, core charts only, as expected from an entry-level data scientist: bar charts, histograms, box plots, line charts, tables and confusion matrices |
 | Writing style | Notebook text is written in your own voice, in the same style as your reference notebooks |
 | Reproducibility | The notebook gives the same results on every run: sorted SQL query, fixed random seed (`42`) for every random step, pinned package versions |
@@ -103,7 +105,7 @@ Status: `[ ]` not started · `[~]` in review · `[x]` approved
 - **Findings and decisions:** a short list of problems found, each with the action step 5 will take, and the patterns that suggest new features for step 6.
 - **You review:** the EDA section and the findings list.
 
-### [~] Step 5 — Data cleaning and processing
+### [x] Step 5 — Data cleaning and processing
 - Carries out the step 4 decisions. Everything is **learned from the train set only**, then applied to validation and test.
 - Actions decided in step 4: divide `monthly_charges` above 600 by 10 (data entry errors); fill `total_charges` from tenure × monthly charges; fill `avg_monthly_data_gb` with the median of the customer's internet service; fill `age` with the train median; label missing `payment_method` as "Unknown".
 - One-hot encode the text columns.
