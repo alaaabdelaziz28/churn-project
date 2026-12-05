@@ -102,6 +102,7 @@ Status: `[ ]` not started · `[~]` in review · `[x]` approved
 ### [x] Step 4 — Data understanding (EDA)
 - Explore the **train set only**: column types, missing values, distributions, and churn rate for each feature (same style as the old churn notebook).
 - Look for data problems: missing values, values that don't make sense, and columns on very different scales.
+- Outliers: check every numerical column (box plots and a count of outliers per column). Values that are data errors are fixed; real customers with naturally extreme values are kept, because removing them would hide the most loyal and the most at-risk customers from the model and the dashboard. Rows are never removed from the validation or test sets.
 - **Findings and decisions:** a short list of problems found, each with the action step 5 will take, and the patterns that suggest new features for step 6.
 - **You review:** the EDA section and the findings list.
 
@@ -113,9 +114,11 @@ Status: `[ ]` not started · `[~]` in review · `[x]` approved
 - **Findings and decisions:** before/after checks showing each problem is fixed.
 - **You review:** the before/after checks and the cleaning code.
 
-### [ ] Step 6 — Feature engineering
+### [x] Step 6 — Feature engineering
 - Test the simple features that step 4 decided on, each based on a step 4 finding.
-- Train both models with and without the new features and compare on validation. Keep only what helps.
+- The new features are 0/1 columns, computed from the cleaned (unscaled) data so their rules use real units, and added to the prepared data without scaling.
+- Train both models with and without the new features and compare on validation. Keep only what helps. Result: the three features did not help (validation F1 +0.001 for the logistic regression), so they were dropped and the models use the 41 cleaned columns.
+- The comparison uses the same default `LogisticRegression()` and `DecisionTreeClassifier()` as the benchmark, so only the features change (tuning is step 7). The default tree overfits, so the features are judged mainly by the logistic regression. The "without features" result also shows how much the cleaning alone improved on the benchmark.
 - **Findings and decisions:** which features helped, which we keep.
 - **You review:** the feature list and the with/without comparison.
 
