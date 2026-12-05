@@ -7,6 +7,11 @@ Repo: https://github.com/alaaabdelaziz28/churn-project
 ## How we work
 
 - We do **one step at a time**. After each step I stop, you review, and I only start the next step after your go-ahead.
+- **Independent review after each step.** Before handing a step to you, I run a separate review round by a reviewer that did not write the code. It checks that:
+  - the step was done correctly: the code runs, there is no data leakage, and every number in the text matches the output;
+  - nothing is overengineered: the simplest approach that does the job, basic charts, and code a beginner can explain;
+  - the writing follows the agreed style and the findings → decisions flow.
+  I fix what the review finds, then tell you what it found and what I changed.
 - After you approve a step, I commit it and push it to GitHub.
 - **Simplicity over complexity.** This is core, basic work that should be easy to understand and explain to an instructor. No advanced techniques unless you ask for them.
 - **Analyse first, then act.** Every decision in the notebook comes from something we found in the step before it. Each notebook section ends with two short notes, written from the real results:
@@ -92,15 +97,15 @@ Status: `[ ]` not started · `[~]` in review · `[x]` approved
 - **Findings and decisions:** what the benchmark shows, including any overfitting, and what we will look at in the EDA.
 - **You review:** the split sizes and the benchmark table.
 
-### [~] Step 4 — Data understanding (EDA)
+### [x] Step 4 — Data understanding (EDA)
 - Explore the **train set only**: column types, missing values, distributions, and churn rate for each feature (same style as the old churn notebook).
 - Look for data problems: missing values, values that don't make sense, and columns on very different scales.
 - **Findings and decisions:** a short list of problems found, each with the action step 5 will take, and the patterns that suggest new features for step 6.
 - **You review:** the EDA section and the findings list.
 
-### [ ] Step 5 — Data cleaning and processing
+### [~] Step 5 — Data cleaning and processing
 - Carries out the step 4 decisions. Everything is **learned from the train set only**, then applied to validation and test.
-- Expected actions, confirmed by step 4: fix the `monthly_charges` values that are 10 times too high; fill `total_charges` from tenure × monthly charges; fill `age` and `avg_monthly_data_gb` with the train median; label missing `payment_method` as "Unknown".
+- Actions decided in step 4: divide `monthly_charges` above 600 by 10 (data entry errors); fill `total_charges` from tenure × monthly charges; fill `avg_monthly_data_gb` with the median of the customer's internet service; fill `age` with the train median; label missing `payment_method` as "Unknown".
 - One-hot encode the text columns.
 - Scale the numeric columns. Gradient descent needs this: when one column is in the thousands and another is between -1 and 1, the weights learn at very different speeds and training is slow or unstable.
 - **Findings and decisions:** before/after checks showing each problem is fixed.
