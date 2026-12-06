@@ -10,7 +10,7 @@ then open http://127.0.0.1:8050 in the browser.
 """
 
 import pandas as pd
-import plotly.graph_objects as go
+import plotly.express as px
 import dash_bootstrap_components as dbc
 from dash import Dash, dcc, html, dash_table, Input, Output
 from sqlalchemy import create_engine
@@ -22,7 +22,8 @@ customers = pd.read_sql("SELECT * FROM customers_scored", engine)
 # 1 = churned, 0 = stayed, so the mean of this column is the churn rate
 customers["churned"] = (customers["churn"] == "Yes").astype(int)
 
-# the same age groups as in the notebook
+# age groups for the chart
+# (the missing ages were filled with the median, 42, so they are in the 41-50 group)
 customers["age_group"] = pd.cut(
     customers["age"], bins=[17, 30, 40, 50, 60, 90],
     labels=["up to 30", "31-40", "41-50", "51-60", "over 60"])
@@ -34,49 +35,22 @@ customers["tenure_year"] = customers["tenure_months"].clip(upper=71) // 12 + 1
 # the churn probability in %, for the high-risk table
 customers["churn_probability_pct"] = (customers["churn_probability"] * 100).round(1)
 
-# ------------------------------------------------------------------ chart style
-BLUE = "#2a78d6"        # the one color for all the charts (each chart has one series)
-TEXT = "#0b0b0b"
-TEXT_LIGHT = "#52514e"
-GRID = "#e8e7e3"
+# the order of the bars in the charts
+ORDER = {
+    "contract_type": ["Month-to-month", "One year", "Two year"],
+    "plan_type": ["Basic", "Standard", "Premium"],
+    "age_group": ["up to 30", "31-40", "41-50", "51-60", "over 60"],
+}
 
 
-def churn_rate_by(data, column, order=None):
-    """Churn rate and number of customers for each value of a column."""
-    table = data.groupby(column, observed=True)["churned"].agg(["mean", "count"])
-    if order is not None:
-        table = table.reindex([value for value in order if value in table.index])
-    return table
-
-
-def bar_chart(table, title):
-    """A simple bar chart of the churn rate, with the number of customers in the tooltip."""
-    fig = go.Figure(go.Bar(
-        x=table.index.astype(str),
-        y=table["mean"],
-        customdata=table["count"],
-        marker=dict(color=BLUE, cornerradius=4),
-        width=0.45,
-        text=[f"{rate:.1%}" for rate in table["mean"]],
-        textposition="outside",
-        textfont=dict(color=TEXT, size=12),
-        cliponaxis=False,
-        hovertemplate="%{x}<br>Churn rate: %{y:.1%}<br>Customers: %{customdata:,}<extra></extra>",
-    ))
-    return style_figure(fig, title)
-
-
-def style_figure(fig, title):
-    fig.update_layout(
-        title=dict(text=title, font=dict(size=16, color=TEXT)),
-        plot_bgcolor="white",
-        paper_bgcolor="white",
-        font=dict(color=TEXT_LIGHT),
-        margin=dict(l=50, r=20, t=50, b=40),
-        height=320,
-    )
-    fig.update_yaxes(tickformat=".0%", gridcolor=GRID, gridwidth=1, zeroline=False, rangemode="tozero")
-    fig.update_xaxes(showgrid=False, linecolor=GRID)
+def churn_chart(data, column, title):
+    # a bar chart of the churn rate for each value of the column (hover a bar to see the customers)
+    table = data.groupby(column, observed=True)["churned"].agg(["mean", "count"]).reset_index()
+    fig = px.bar(table, x=column, y="mean", title=title, text_auto=".1%",
+                 hover_data={"mean": ":.1%", "count": True}, category_orders=ORDER,
+                 labels={"mean": "churn rate", "count": "customers"})
+    fig.update_xaxes(title_text="")
+    fig.update_yaxes(tickformat=".0%")
     return fig
 
 
@@ -152,12 +126,7 @@ app.layout = dbc.Container([
         page_size=15,
         sort_action="native",
         style_table={"overflowX": "auto"},
-        style_cell={"fontFamily": "system-ui, sans-serif", "fontSize": "14px",
-                    "padding": "6px", "textAlign": "left"},
-        style_header={"fontWeight": "bold", "backgroundColor": "#f4f4f2",
-                      "whiteSpace": "normal", "height": "auto"},
     ),
-    html.Div(className="mb-5"),
 ])
 
 
@@ -193,28 +162,19 @@ def update_dashboard(region, contract):
     kpi_high_risk = f"{len(high_risk):,}"
 
     # bar charts
-    region_table = churn_rate_by(data, "region").sort_values("mean", ascending=False)
-    fig_region = bar_chart(region_table, "Churn rate by region")
-    fig_age = bar_chart(churn_rate_by(data, "age_group"), "Churn rate by age group")
-    fig_contract = bar_chart(churn_rate_by(data, "contract_type", ["Month-to-month", "One year", "Two year"]),
-                             "Churn rate by contract type")
-    fig_plan = bar_chart(churn_rate_by(data, "plan_type", ["Basic", "Standard", "Premium"]),
-                         "Churn rate by plan type")
+    fig_region = churn_chart(data, "region", "Churn rate by region")
+    fig_age = churn_chart(data, "age_group", "Churn rate by age group")
+    fig_contract = churn_chart(data, "contract_type", "Churn rate by contract type")
+    fig_plan = churn_chart(data, "plan_type", "Churn rate by plan type")
 
     # line chart: churn rate by tenure year
-    tenure_table = churn_rate_by(data, "tenure_year")
-    fig_tenure = go.Figure(go.Scatter(
-        x=tenure_table.index,
-        y=tenure_table["mean"],
-        customdata=tenure_table["count"],
-        mode="lines+markers",
-        line=dict(color=BLUE, width=2),
-        marker=dict(color=BLUE, size=9),
-        hovertemplate="Year %{x}<br>Churn rate: %{y:.1%}<br>Customers: %{customdata:,}<extra></extra>",
-    ))
-    style_figure(fig_tenure, "Churn trend: churn rate by tenure year")
-    fig_tenure.update_xaxes(title="tenure year (1 = less than 12 months with the company)", dtick=1)
-    fig_tenure.update_layout(margin=dict(b=60))
+    tenure_table = data.groupby("tenure_year")["churned"].agg(["mean", "count"]).reset_index()
+    fig_tenure = px.line(tenure_table, x="tenure_year", y="mean", markers=True,
+                         title="Churn trend: churn rate by tenure year",
+                         hover_data={"mean": ":.1%", "count": True},
+                         labels={"mean": "churn rate", "count": "customers",
+                                 "tenure_year": "tenure year (1 = less than 12 months with the company)"})
+    fig_tenure.update_yaxes(tickformat=".0%", rangemode="tozero")
 
     table_data = high_risk[[column["id"] for column in table_columns]].to_dict("records")
 
@@ -223,4 +183,4 @@ def update_dashboard(region, contract):
 
 
 if __name__ == "__main__":
-    app.run(debug=False)
+    app.run()

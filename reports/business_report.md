@@ -34,17 +34,15 @@ The numbers in sections 1 and 3 below are for all `60,000` customers. The model 
 
 ### Warning signs
 
-| Sign | Churn rate |
-|---|---|
-| Usage dropped in the last 3 months | **35.2%** (vs 25.3% when it didn't drop) |
-| Support calls in the last 6 months | from **21.0%** with no calls to **50.0%** with 4 calls (and higher with 5 or more, but few customers make that many) |
-| Late payments in the last 12 months | from **27.9%** with none to **41.3%** with 4 |
+- **Support calls:** the churn rate goes up with every support call in the last 6 months, from **21.0%** with no calls to **50.0%** with 4 calls.
+- **Usage drop:** customers whose usage dropped in the last 3 months churned more often.
+- **Late payments:** the more late payments in the last 12 months, the more often customers churned.
 
 ### Other factors
 
-- **Plan:** Premium customers churn the most (**39.8%**) and Basic customers the least (**24.7%**). Inside each plan, the customers who left paid about the same as the ones who stayed, so the price alone doesn't explain it.
-- **Promotions:** customers with a promo churn less (**25.9%** vs **32.5%**). This is a link, not a proof that the promo keeps them (see the recommendations).
-- **Age:** older customers churn a little less (**32.9%** up to 30 years old vs **26.5%** over 60).
+- **Plan:** Premium customers churn the most (**39.8%**) and Basic customers the least (**24.7%**).
+- **Promotions:** customers with a promo churn less. This is a link, not a proof that the promo keeps them (see the recommendations).
+- **Age:** a small effect: older customers churn a little less (**32.9%** up to 30 years old vs **26.5%** over 60).
 - **No effect:** gender, region (every region is between 29.7% and 30.7%), having a partner and having dependents make almost no difference.
 
 ## 2. The churn model
@@ -56,9 +54,9 @@ The model looks at a customer's details and gives a **churn probability** betwee
 On `9,000` test customers that the model never saw:
 - `2,719` customers actually churned, and the model caught **`2,047` of them (75%)**. The 2 simple models I started with (the benchmark) caught only `780` (logistic regression) and `1,318` (decision tree).
 - The price of catching more churners is **false alarms**: about half of the customers the model flags (`1,951` out of `3,998`) would have stayed anyway.
-- If a retention offer costs less than losing a customer, these extra false alarms are worth it. The data doesn't include these costs, so the 35% cutoff should be reviewed once they are known.
+- If a retention offer costs less than losing a customer, these extra false alarms are worth it.
 
-I compared a logistic regression and a decision tree, and the logistic regression was slightly better. I also tried a few stronger, more complex models, and none of them did clearly better, so I kept the simple model, which is also easy to explain.
+I compared a logistic regression and a decision tree, and the logistic regression was slightly better (and easier to explain), so I kept it.
 
 ### Risk levels
 
@@ -66,7 +64,7 @@ Each customer also gets a risk level: **Low** (below 35%), **Medium** (35% to 60
 
 ![Actual churn rate by risk level](figures/churn_by_risk_level.png)
 
-The risk levels match reality well: **66.9%** of the High-risk customers actually churned, compared with **12.7%** of the Low-risk ones. This chart uses all `60,000` customers, including the ones the model learned from, so it's a bit optimistic.
+The risk levels match reality well: **66.9%** of the High-risk customers actually churned, compared with **12.7%** of the Low-risk ones (this chart uses all customers, so it's a bit optimistic, see the limitations).
 
 ## 3. Who to contact now
 
@@ -81,11 +79,11 @@ The risk levels match reality well: **66.9%** of the High-risk customers actuall
 3. **Act on the warning signs.** When a customer's usage drops, or they make several support calls or pay late, contact them before they leave.
 4. **Test the promotions before using them widely.** Customers with a promo churn less, but this doesn't prove the promo keeps them. Give a promo to a group of high-risk customers and compare their churn with a similar group without it.
 5. **Use the high-risk list every month.** Start with the High-risk customers in the dashboard, then the Medium-risk ones.
-6. **Collect more information.** A more complex model alone is unlikely to help much, as the ones I tried didn't do clearly better. Customer satisfaction, the reasons for complaints, competitor offers, contract end dates and the date each customer left would help predict churn better and show how churn changes over time.
+6. **Collect more information.** Customer satisfaction, the reasons for complaints, competitor offers, contract end dates and the date each customer left would help predict churn better and show how churn changes over time.
 
 ## 5. Limitations
 
 - **No dates:** the data has no dates, so the "trend" is shown over the customer's tenure, not over calendar time.
-- **Unknown costs:** the cost of a retention offer and of losing a customer are not in the data, so the 35% cutoff was chosen to balance catching churners and false alarms, not to save the most money.
+- **Unknown costs:** the cost of a retention offer and of losing a customer are not in the data, so the 35% cutoff was chosen to balance catching churners and false alarms, not to save the most money. It should be reviewed once these costs are known.
 - **Links, not causes:** the factors above are linked to churn, but that doesn't prove they cause it. Testing actions (like the promo test) is the way to know what works.
-- **Scores of known customers:** the model learned from part of these customers, so their scores are slightly optimistic. The honest performance is the test result in section 2.
+- **Scores of known customers:** the model learned from part of the customers, so the risk levels of all customers are slightly optimistic. The honest performance is the test result in section 2.

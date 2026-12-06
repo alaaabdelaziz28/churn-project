@@ -8,16 +8,13 @@ Run it from the project folder:
 then open http://127.0.0.1:7860 in the browser.
 """
 
-from pathlib import Path
-
 import joblib
 import pandas as pd
 import gradio as gr
 
 # ------------------------------------------------------------------ the saved model
 # the notebook saved the model, its cutoff and what the cleaning learned from the train set
-MODEL_PATH = Path(__file__).resolve().parent.parent / "models" / "churn_model.joblib"
-saved = joblib.load(MODEL_PATH)
+saved = joblib.load("models/churn_model.joblib")  # run the app from the project folder
 
 model = saved["model"]
 cutoff = saved["cutoff"]
@@ -87,9 +84,9 @@ def predict(*values):
     probability = round(model.predict_proba(ready)[0, 1], 4)
 
     if probability >= cutoff:
-        prediction = "Will churn"
+        prediction = "Likely to churn"
     else:
-        prediction = "Will stay"
+        prediction = "Likely to stay"
 
     if probability >= 0.60:
         risk_level = "High"
@@ -106,26 +103,26 @@ def predict(*values):
 # (total charges = tenure x monthly charges = 23 x 263.7)
 inputs = [
     gr.Dropdown(["Female", "Male"], value="Female", label="Gender"),
-    gr.Number(value=42, minimum=0, label="Age"),
+    gr.Number(value=42, label="Age"),
     gr.Dropdown(["Alexandria", "Cairo", "Canal", "Delta", "Giza", "Upper Egypt"], value="Cairo", label="Region"),
     gr.Dropdown(["No", "Yes"], value="No", label="Partner"),
     gr.Dropdown(["No", "Yes"], value="No", label="Dependents"),
-    gr.Number(value=23, minimum=1, maximum=72, label="Tenure (months, 1 to 72)"),
+    gr.Number(value=23, label="Tenure (months, 1 to 72)"),
     gr.Dropdown(["Month-to-month", "One year", "Two year"], value="Month-to-month", label="Contract type"),
     gr.Dropdown(["Basic", "Standard", "Premium"], value="Standard", label="Plan type"),
     gr.Dropdown(["DSL", "Fiber", "Mobile data only", "No internet"], value="Mobile data only", label="Internet service"),
     gr.Dropdown(["No", "Yes"], value="No", label="Has a promo"),
-    gr.Number(value=10.4, minimum=0, label="Average monthly data (GB)"),
-    gr.Number(value=295, minimum=0, label="Average monthly call minutes"),
-    gr.Number(value=35, minimum=0, label="Average monthly SMS"),
-    gr.Number(value=0.0, minimum=-1, maximum=1, label="Usage change in the last 3 months (-0.2 = dropped by 20%)"),
+    gr.Number(value=10.4, label="Average monthly data (GB)"),
+    gr.Number(value=295, label="Average monthly call minutes"),
+    gr.Number(value=35, label="Average monthly SMS"),
+    gr.Number(value=0.0, label="Usage change in the last 3 months (-0.2 = dropped by 20%)"),
     gr.Dropdown(["Bank transfer", "Cash", "Credit card", "Mobile wallet"], value="Cash", label="Payment method"),
-    gr.Number(value=263.7, minimum=0, label="Monthly charges"),
-    gr.Number(value=6065.1, minimum=0, label="Total charges"),
-    gr.Number(value=0.0, minimum=0, label="Roaming charges"),
-    gr.Number(value=0, minimum=0, label="Late payments (last 12 months)"),
-    gr.Number(value=1, minimum=0, label="Support calls (last 6 months)"),
-    gr.Number(value=1, minimum=0, label="Dropped calls (last 3 months)"),
+    gr.Number(value=263.7, label="Monthly charges"),
+    gr.Number(value=6065.1, label="Total charges"),
+    gr.Number(value=0.0, label="Roaming charges"),
+    gr.Number(value=0, label="Late payments (last 12 months)"),
+    gr.Number(value=1, label="Support calls (last 6 months)"),
+    gr.Number(value=1, label="Dropped calls (last 3 months)"),
 ]
 
 outputs = [

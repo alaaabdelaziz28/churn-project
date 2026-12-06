@@ -40,6 +40,4 @@ The CSV has 60 customers that appear twice, as exact copies of the same row. The
 ### Decisions
 
 * The contract type, the tenure and the support calls show the strongest patterns, so I will look at them first in the EDA.
-* As the churn goes up with the support calls, the service problems may be a reason for churn. So I will check if the dropped calls show the same pattern, and if so I will test a "service issues" feature (support calls + dropped calls).
-* The Premium customers churn the most, and Premium is the most expensive plan, so maybe the price is the reason. I will compare the monthly charges of the churned and the stayed customers in the EDA.
 * The region alone doesn't separate the churned customers, but I will keep it, as the dashboard has to show the churn by customer segment.
